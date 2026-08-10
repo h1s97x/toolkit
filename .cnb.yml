@@ -1,3 +1,9 @@
+# ── 按仓库配置的非敏感参数（各仓库不同，勿放入密钥仓库）──
+# GitHub 目标仓库：本仓库 → https://github.com/h1s97x/toolkit
+GITHUB_TARGET_URL: "https://github.com/h1s97x/toolkit"
+# CNB npm 制品库地址（格式：https://npm.cnb.cool/<组织>/<制品库名>/-/packages/）
+NPM_REGISTRY: "https://npm.cnb.cool/h1s97x/toolkit/-/packages/"
+
 # ── 公共配置（YAML 锚点）──────────────────────────
 .node-env: &node-env
   docker:
@@ -38,7 +44,7 @@ main:
         - name: sync-to-github
           image: tencentcom/git-sync
           imports:
-            - https://cnb.cool/h1s97x/tools/secret/-/blob/main/github-sync.yml
+            - https://cnb.cool/h1s97x/tools/secret/-/blob/main/env.yml
           settings:
             target_url: $GITHUB_TARGET_URL
             auth_type: https
@@ -99,8 +105,6 @@ main:
           script: pnpm test
         - name: publish-npm
           image: tencentcom/npm
-          imports:
-            - https://cnb.cool/h1s97x/tools/secret/-/blob/main/npm-registry.yml
           settings:
             username: $CNB_TOKEN_USER_NAME
             token: $CNB_TOKEN
@@ -112,7 +116,7 @@ main:
         - name: sync-tag-to-github
           image: tencentcom/git-sync
           imports:
-            - https://cnb.cool/h1s97x/tools/secret/-/blob/main/github-sync.yml
+            - https://cnb.cool/h1s97x/tools/secret/-/blob/main/env.yml
           settings:
             target_url: $GITHUB_TARGET_URL
             auth_type: https
