@@ -2,7 +2,7 @@
 
 Shared infrastructure packages for the product group — reducing duplication and technical debt.
 
-A pnpm-workspace monorepo that provides a set of reusable, independently-publishable packages for building robust TypeScript / Node / browser / Next.js / React applications.
+`toolkit` is a pnpm-workspace monorepo providing a set of reusable, independently-publishable TypeScript packages for building robust Node / browser / Next.js / React applications, organized into **core → base → tool → business** layers.
 
 ## Packages
 
