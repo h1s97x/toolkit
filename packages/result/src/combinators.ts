@@ -2,8 +2,10 @@
  * Combinators: combine, sequence, all, any
  */
 
-import type { Result } from './result.js'
-import type { Option } from './option.js'
+import type { Result } from './result.js';
+import { ok } from './result.js';
+import type { Option } from './option.js';
+import { some, none } from './option.js';
 
 /**
  * Combine multiple Results into one.
@@ -19,12 +21,12 @@ export function combine<T extends readonly Result<any, any>[]>(
   { [K in keyof T]: T[K] extends Result<infer V, any> ? V : never },
   T[number] extends Result<any, infer E> ? E : never
 > {
-  const values: any[] = []
+  const values: any[] = [];
   for (const r of results) {
-    if (r.isErr()) return r as any
-    values.push(r.value)
+    if (r.isErr()) return r as any;
+    values.push(r.value);
   }
-  return { __brand: 'ok', value: values } as any
+  return ok(values) as any;
 }
 
 /**
@@ -34,12 +36,12 @@ export function combine<T extends readonly Result<any, any>[]>(
 export function combineOptions<T extends readonly Option<any>[]>(
   ...options: T
 ): Option<{ [K in keyof T]: T[K] extends Option<infer V> ? V : never }> {
-  const values: any[] = []
+  const values: any[] = [];
   for (const o of options) {
-    if (o.__brand === 'none') return { __brand: 'none' }
-    values.push(o.value)
+    if (o.isNone()) return none() as any;
+    values.push(o.value);
   }
-  return { __brand: 'some', value: values } as any
+  return some(values) as any;
 }
 
 /**
@@ -48,7 +50,7 @@ export function combineOptions<T extends readonly Option<any>[]>(
 export function collectOk<T, E>(
   results: Result<T, E>[],
 ): T[] {
-  return results.filter(r => r.isOk()).map(r => (r as any).value)
+  return results.filter(r => r.isOk()).map(r => (r as any).value);
 }
 
 /**
@@ -57,7 +59,7 @@ export function collectOk<T, E>(
 export function collectErr<T, E>(
   results: Result<T, E>[],
 ): E[] {
-  return results.filter(r => r.isErr()).map(r => (r as any).error)
+  return results.filter(r => r.isErr()).map(r => (r as any).error);
 }
 
 /**
@@ -66,11 +68,11 @@ export function collectErr<T, E>(
 export function partition<T, E>(
   results: Result<T, E>[],
 ): [T[], E[]] {
-  const oks: T[] = []
-  const errs: E[] = []
+  const oks: T[] = [];
+  const errs: E[] = [];
   for (const r of results) {
-    if (r.isOk()) oks.push(r.value)
-    else errs.push(r.error)
+    if (r.isOk()) oks.push(r.value);
+    else errs.push(r.error);
   }
-  return [oks, errs]
+  return [oks, errs];
 }

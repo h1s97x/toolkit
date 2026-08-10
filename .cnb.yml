@@ -1,0 +1,123 @@
+# ── 公共配置（YAML 锚点）──────────────────────────
+.node-env: &node-env
+  docker:
+    image: node:20
+    volumes:
+      - node_modules
+      - cache:/root/.pnpm-store:rw
+
+.quality-gates: &quality-gates
+  - name: install
+    script: |
+      corepack enable
+      pnpm install --frozen-lockfile
+  - name: lint
+    script: pnpm lint
+  - name: build
+    script: pnpm build
+  - name: type-check
+    script: pnpm type-check
+  - name: test-with-coverage
+    script: pnpm test:coverage
+  - name: coverage-report
+    type: testing:coverage
+    options:
+      pattern: "**/coverage/lcov.info"
+      lang: javascript
+      lines: 80
+      diffLines: 90
+      breakIfNoCoverage: true
+
+# ── 推送：质量门禁 + GitHub 同步 ─────────────────
+main:
+  push:
+    - name: quality-gates
+      <<: *node-env
+      stages: *quality-gates
+      endStages:
+        - name: sync-to-github
+          image: tencentcom/git-sync
+          imports:
+            - https://cnb.cool/h1s97x/tools/secret/-/blob/main/github-sync.yml
+          settings:
+            target_url: $GITHUB_TARGET_URL
+            auth_type: https
+            username: $GIT_USERNAME
+            password: $GIT_ACCESS_TOKEN
+            branch: main
+            push_tags: true
+            force: true
+
+# ── PR：质量门禁（增量覆盖率）───────────────────
+"**":
+  pull_request:
+    - name: pr-quality-gates
+      <<: *node-env
+      stages: *quality-gates
+    # PR 自动分配处理人（规则可按需调整）
+    - name: pr-auto-assign
+      <<: *node-env
+      stages:
+        - name: assign-reviewer
+          image: cnbcool/cnb-cli
+          script: |
+            cnb pulls post-pull-assignees \
+              --repo $CNB_REPO_SLUG \
+              --number $CNB_PULL_REQUEST_IID \
+              --assignees h1s97x
+
+# ── Issue：自动分配处理人 ────────────────────────
+"$":
+  issue.open:
+    - name: issue-auto-assign
+      <<: *node-env
+      stages:
+        - name: assign-owner
+          image: cnbcool/cnb-cli
+          script: |
+            cnb issues post-issue-assignees \
+              --repo $CNB_REPO_SLUG \
+              --number $CNB_ISSUE_IID \
+              --assignees h1s97x
+
+# ── Tag 发布：构建 + 发布制品库 + 同步 GitHub ───
+  tag_push:
+    - name: publish
+      docker:
+        image: node:20
+        volumes:
+          - node_modules
+          - cache:/root/.pnpm-store:rw
+      stages:
+        - name: install
+          script: |
+            corepack enable
+            pnpm install --frozen-lockfile
+        - name: build
+          script: pnpm build
+        - name: test
+          script: pnpm test
+        - name: publish-npm
+          image: tencentcom/npm
+          imports:
+            - https://cnb.cool/h1s97x/tools/secret/-/blob/main/npm-registry.yml
+          settings:
+            username: $CNB_TOKEN_USER_NAME
+            token: $CNB_TOKEN
+            email: $CNB_COMMITTER_EMAIL
+            registry: $NPM_REGISTRY
+            folder: ./
+            fail_on_version_conflict: true
+      endStages:
+        - name: sync-tag-to-github
+          image: tencentcom/git-sync
+          imports:
+            - https://cnb.cool/h1s97x/tools/secret/-/blob/main/github-sync.yml
+          settings:
+            target_url: $GITHUB_TARGET_URL
+            auth_type: https
+            username: $GIT_USERNAME
+            password: $GIT_ACCESS_TOKEN
+            branch: $CNB_BRANCH
+            push_tags: true
+            force: true

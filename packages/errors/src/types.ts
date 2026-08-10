@@ -2,7 +2,7 @@
  * Error severity levels
  * Used for logging and monitoring
  */
-export type ErrorSeverity = 'fatal' | 'error' | 'warn' | 'info'
+export type ErrorSeverity = 'fatal' | 'error' | 'warn' | 'info';
 
 /**
  * Serializable error context

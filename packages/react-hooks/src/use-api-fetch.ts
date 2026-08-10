@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { isBaseError, toBaseError } from '@h1s97x/errors';
+import { toBaseError } from '@h1s97x/errors';
 import { createLogger } from '@h1s97x/logger';
 
 const logger = createLogger({ name: 'react-hooks:useApiFetch' });
@@ -44,9 +44,7 @@ export function useApiFetch<T = unknown>() {
         return result;
       } catch (err: unknown) {
         const error = toBaseError(err, 'API fetch failed');
-        const message = isBaseError(error)
-          ? `[${error.code}] ${error.message}`
-          : error.message;
+        const message = error.message;
 
         logger.error({ error, url }, 'useApiFetch: request failed');
 

@@ -1,4 +1,5 @@
-import { BaseError } from './base-error'
+import { BaseError } from './base-error';
+import type { BaseErrorOptions } from './types';
 
 /**
  * 400 Bad Request - Validation failed
@@ -18,7 +19,7 @@ export class ValidationError extends BaseError {
       statusCode: 400,
       severity: 'warn',
       ...options,
-    })
+    });
   }
 }
 
@@ -38,7 +39,7 @@ export class AuthenticationError extends BaseError {
       statusCode: 401,
       severity: 'warn',
       ...options,
-    })
+    });
   }
 }
 
@@ -60,7 +61,7 @@ export class AuthorizationError extends BaseError {
       statusCode: 403,
       severity: 'warn',
       ...options,
-    })
+    });
   }
 }
 
@@ -82,7 +83,7 @@ export class NotFoundError extends BaseError {
       statusCode: 404,
       severity: 'info',
       ...options,
-    })
+    });
   }
 }
 
@@ -104,7 +105,7 @@ export class ConflictError extends BaseError {
       statusCode: 409,
       severity: 'warn',
       ...options,
-    })
+    });
   }
 }
 
@@ -126,7 +127,7 @@ export class BusinessRuleError extends BaseError {
       statusCode: 422,
       severity: 'warn',
       ...options,
-    })
+    });
   }
 }
 
@@ -142,7 +143,7 @@ export class BusinessRuleError extends BaseError {
  * ```
  */
 export class RateLimitError extends BaseError {
-  public readonly retryAfter?: number
+  public readonly retryAfter?: number;
 
   constructor(message: string, options: Partial<BaseErrorOptions> & { retryAfter?: number } = {}) {
     super(message, {
@@ -150,8 +151,8 @@ export class RateLimitError extends BaseError {
       statusCode: 429,
       severity: 'warn',
       ...options,
-    })
-    this.retryAfter = options.retryAfter
+    });
+    this.retryAfter = options.retryAfter;
   }
 }
 
@@ -168,7 +169,7 @@ export class RateLimitError extends BaseError {
  * ```
  */
 export class ExternalServiceError extends BaseError {
-  public readonly service?: string
+  public readonly service?: string;
 
   constructor(message: string, options: Partial<BaseErrorOptions> & { service?: string } = {}) {
     super(message, {
@@ -176,8 +177,8 @@ export class ExternalServiceError extends BaseError {
       statusCode: 502,
       severity: 'error',
       ...options,
-    })
-    this.service = options.service
+    });
+    this.service = options.service;
   }
 }
 
@@ -199,7 +200,7 @@ export class ConfigurationError extends BaseError {
       statusCode: 500,
       severity: 'fatal',
       ...options,
-    })
+    });
   }
 }
 
@@ -222,7 +223,7 @@ export class DatabaseError extends BaseError {
       statusCode: 500,
       severity: 'error',
       ...options,
-    })
+    });
   }
 }
 
@@ -237,6 +238,6 @@ export class ServiceUnavailableError extends BaseError {
       statusCode: 503,
       severity: 'error',
       ...options,
-    })
+    });
   }
 }

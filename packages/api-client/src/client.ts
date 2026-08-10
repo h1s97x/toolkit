@@ -10,7 +10,7 @@
  * - 请求/响应日志（使用 @h1s97x/logger）
  */
 
-import { ExternalServiceError, isBaseError, toBaseError } from '@h1s97x/errors';
+import { ExternalServiceError, toBaseError } from '@h1s97x/errors';
 import { createLogger } from '@h1s97x/logger';
 
 const logger = createLogger({ name: 'api-client' });

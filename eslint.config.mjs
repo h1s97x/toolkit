@@ -4,7 +4,7 @@ import stylistic from '@stylistic/eslint-plugin'
 
 export default tseslint.config(
   {
-    ignores: ['node_modules/', 'dist/', '**/dist/**', 'coverage/', '.changeset/', '**/*.cjs', '**/*.mjs', '**/*.d.ts'],
+    ignores: ['node_modules/', 'dist/', '**/dist/**', 'coverage/', '**/coverage/**', '.changeset/', '**/*.cjs', '**/*.mjs', '**/*.d.ts'],
   },
   {
     extends: [

@@ -1,5 +1,5 @@
-import { BaseError } from './base-error'
-import type { SerializedError } from './types'
+import { BaseError } from './base-error';
+import type { BaseErrorOptions, SerializedError } from './types';
 
 /**
  * Type guard: check if value is a BaseError
@@ -17,7 +17,7 @@ import type { SerializedError } from './types'
  * ```
  */
 export function isBaseError(error: unknown): error is BaseError {
-  return error instanceof BaseError
+  return error instanceof BaseError;
 }
 
 /**
@@ -36,22 +36,22 @@ export function isBaseError(error: unknown): error is BaseError {
  */
 export function toBaseError(error: unknown, defaultMessage = 'An unknown error occurred'): BaseError {
   if (isBaseError(error)) {
-    return error
+    return error;
   }
 
   if (error instanceof Error) {
     return new BaseError(error.message, {
       code: 'UNKNOWN_ERROR',
       cause: error,
-    })
+    });
   }
 
   // Handle null, undefined, and other values
-  const message = error !== null && error !== undefined ? String(error) : defaultMessage
+  const message = error !== null && error !== undefined ? String(error) : defaultMessage;
   return new BaseError(message, {
     code: 'UNKNOWN_ERROR',
     context: { originalValue: error },
-  })
+  });
 }
 
 /**
@@ -66,7 +66,7 @@ export function toBaseError(error: unknown, defaultMessage = 'An unknown error o
  */
 export function serializeError(error: unknown): SerializedError {
   if (isBaseError(error)) {
-    return error.toJSON()
+    return error.toJSON();
   }
 
   if (error instanceof Error) {
@@ -76,7 +76,7 @@ export function serializeError(error: unknown): SerializedError {
       statusCode: 500,
       severity: 'error',
       stack: process.env.NODE_ENV === 'production' ? undefined : error.stack,
-    }
+    };
   }
 
   return {
@@ -84,7 +84,7 @@ export function serializeError(error: unknown): SerializedError {
     message: String(error || 'An unknown error occurred'),
     statusCode: 500,
     severity: 'error',
-  }
+  };
 }
 
 /**
@@ -105,14 +105,14 @@ export function serializeError(error: unknown): SerializedError {
 export function fromUnknown(
   error: unknown,
   message: string,
-  options: Partial<BaseErrorOptions> = {}
+  options: Partial<BaseErrorOptions> = {},
 ): BaseError {
-  const baseError = toBaseError(error)
+  const baseError = toBaseError(error);
   return new BaseError(message, {
     code: options.code ?? 'WRAPPED_ERROR',
     cause: baseError,
     ...options,
-  })
+  });
 }
 
 /**
@@ -126,17 +126,17 @@ export function fromUnknown(
  */
 export function isErrorOfType(
   error: unknown,
-  type: string | (new (...args: never[]) => BaseError)
+  type: string | (new (...args: never[]) => BaseError),
 ): boolean {
   if (!isBaseError(error)) {
-    return false
+    return false;
   }
 
   if (typeof type === 'string') {
-    return error.code === type
+    return error.code === type;
   }
 
-  return error instanceof type
+  return error instanceof type;
 }
 
 /**
@@ -149,17 +149,17 @@ export function isErrorOfType(
  * ```
  */
 export function getErrorChain(error: BaseError): Array<{ code: string; message: string }> {
-  const chain: Array<{ code: string; message: string }> = []
-  let current: Error | unknown | undefined = error
+  const chain: Array<{ code: string; message: string }> = [];
+  let current: Error | unknown | undefined = error;
 
   while (current instanceof BaseError) {
-    chain.push({ code: current.code, message: current.message })
-    current = current.cause
+    chain.push({ code: current.code, message: current.message });
+    current = current.cause;
   }
 
   if (current instanceof Error) {
-    chain.push({ code: 'CAUSE', message: current.message })
+    chain.push({ code: 'CAUSE', message: current.message });
   }
 
-  return chain
+  return chain;
 }

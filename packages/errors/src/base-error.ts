@@ -1,4 +1,4 @@
-import type { BaseErrorOptions, ErrorContext, ErrorSeverity, SerializedError } from './types'
+import type { BaseErrorOptions, ErrorContext, ErrorSeverity, SerializedError } from './types';
 
 /**
  * Base error class for all application errors
@@ -20,36 +20,36 @@ import type { BaseErrorOptions, ErrorContext, ErrorSeverity, SerializedError } f
  * ```
  */
 export class BaseError extends Error {
-  public readonly code: string
-  public readonly statusCode: number
-  public readonly severity: ErrorSeverity
-  public readonly context: ErrorContext
-  public readonly exposeDetails: boolean
-  public readonly cause?: Error | unknown
+  public readonly code: string;
+  public readonly statusCode: number;
+  public readonly severity: ErrorSeverity;
+  public readonly context: ErrorContext;
+  public readonly exposeDetails: boolean;
+  public readonly cause?: Error | unknown;
 
   constructor(message: string, options: BaseErrorOptions) {
-    super(message)
+    super(message);
 
     // Preserve correct prototype chain (required for `instanceof`)
-    Object.setPrototypeOf(this, new.target.prototype)
+    Object.setPrototypeOf(this, new.target.prototype);
 
     // Set error name to class name (for `Error.prototype.toString()`)
-    this.name = new.target.name
+    this.name = new.target.name;
 
     // Maintains proper stack trace (V8 only, fallback for other runtimes)
     if (Error.captureStackTrace) {
-      Error.captureStackTrace(this, this.constructor)
+      Error.captureStackTrace(this, this.constructor);
     }
 
-    this.code = options.code
-    this.statusCode = options.statusCode ?? 500
-    this.severity = options.severity ?? 'error'
-    this.context = options.context ?? {}
-    this.exposeDetails = options.exposeDetails ?? false
+    this.code = options.code;
+    this.statusCode = options.statusCode ?? 500;
+    this.severity = options.severity ?? 'error';
+    this.context = options.context ?? {};
+    this.exposeDetails = options.exposeDetails ?? false;
 
     // Support ES2022 Error cause chaining
     if (options.cause) {
-      this.cause = options.cause instanceof Error ? options.cause : new Error(String(options.cause))
+      this.cause = options.cause instanceof Error ? options.cause : new Error(String(options.cause));
     }
   }
 
@@ -60,7 +60,7 @@ export class BaseError extends Error {
    * In production, sensitive context is sanitized
    */
   toJSON(): SerializedError {
-    const isProduction = process.env.NODE_ENV === 'production'
+    const isProduction = process.env.NODE_ENV === 'production';
 
     return {
       code: this.code,
@@ -72,7 +72,7 @@ export class BaseError extends Error {
       cause: this.cause instanceof BaseError ? this.cause.toJSON() : undefined,
       // Only include stack in non-production
       stack: isProduction ? undefined : this.stack,
-    }
+    };
   }
 
   /**
@@ -80,29 +80,29 @@ export class BaseError extends Error {
    * Override in subclasses for custom sanitization
    */
   protected sanitizeContext(context: ErrorContext): Record<string, unknown> {
-    const sensitiveFields = ['password', 'token', 'secret', 'apikey', 'authorization']
-    const sanitized: Record<string, unknown> = {}
+    const sensitiveFields = ['password', 'token', 'secret', 'apikey', 'authorization'];
+    const sanitized: Record<string, unknown> = {};
 
     for (const [key, value] of Object.entries(context)) {
       if (sensitiveFields.some((field) => key.toLowerCase().includes(field))) {
-        sanitized[key] = '***'
+        sanitized[key] = '***';
       } else {
-        sanitized[key] = value
+        sanitized[key] = value;
       }
     }
 
-    return sanitized
+    return sanitized;
   }
 
   /**
    * Convert to string (for logging)
    */
   toString(): string {
-    return `${this.name} [${this.code}]: ${this.message}`
+    return `${this.name} [${this.code}]: ${this.message}`;
   }
 }
 
 /**
  * Error severity type (re-export for convenience)
  */
-export type { ErrorSeverity, SerializedError, BaseErrorOptions, ErrorContext }
+export type { ErrorSeverity, SerializedError, BaseErrorOptions, ErrorContext };

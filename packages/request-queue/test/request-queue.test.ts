@@ -144,8 +144,8 @@ describe('RequestQueueManager', () => {
     expect(queue.getEstimatedWaitTime()).toBe(0);
 
     // Mock some waiting tasks
-    queue.enqueue(() => new Promise(resolve => setTimeout(resolve, 10000)));
-    queue.enqueue(() => new Promise(resolve => setTimeout(resolve, 10000)));
+    queue.enqueue(() => new Promise(resolve => setTimeout(resolve, 10000))).catch(() => {});
+    queue.enqueue(() => new Promise(resolve => setTimeout(resolve, 10000))).catch(() => {});
 
     const waitTime = queue.getEstimatedWaitTime();
     expect(waitTime).toBeGreaterThan(0);

@@ -7,7 +7,7 @@ import {
   type BackoffStrategy,
   type JitterStrategy,
   DEFAULT_RETRY_OPTIONS,
-} from './types.js'
+} from './types.js';
 
 /**
  * Calculate delay with backoff strategy
@@ -18,21 +18,21 @@ function calculateDelay(
   baseDelay: number,
   maxDelay: number,
 ): number {
-  let delay: number
+  let delay: number;
 
   switch (strategy) {
     case 'fixed':
-      delay = baseDelay
-      break
+      delay = baseDelay;
+      break;
     case 'linear':
-      delay = baseDelay * attempt
-      break
+      delay = baseDelay * attempt;
+      break;
     case 'exponential':
-      delay = baseDelay * Math.pow(2, attempt - 1)
-      break
+      delay = baseDelay * Math.pow(2, attempt - 1);
+      break;
   }
 
-  return Math.min(delay, maxDelay)
+  return Math.min(delay, maxDelay);
 }
 
 /**
@@ -44,13 +44,13 @@ function applyJitter(
 ): number {
   switch (strategy) {
     case 'none':
-      return delay
+      return delay;
     case 'full':
       // Full jitter: random between 0 and delay
-      return Math.floor(Math.random() * delay)
+      return Math.floor(Math.random() * delay);
     case 'equal':
       // Equal jitter: delay/2 + random between 0 and delay/2
-      return Math.floor(delay / 2 + (Math.random() * delay) / 2)
+      return Math.floor(delay / 2 + (Math.random() * delay) / 2);
   }
 }
 
@@ -58,7 +58,7 @@ function applyJitter(
  * Sleep for specified milliseconds
  */
 function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms))
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 /**
@@ -68,37 +68,37 @@ export async function retry<T>(
   fn: () => Promise<T>,
   options: RetryOptions = {},
 ): Promise<T> {
-  const opts: Required<RetryOptions> = { ...DEFAULT_RETRY_OPTIONS, ...options }
-  let lastError: unknown
+  const opts: Required<RetryOptions> = { ...DEFAULT_RETRY_OPTIONS, ...options };
+  let lastError: unknown;
 
   for (let attempt = 1; attempt <= opts.maxAttempts + 1; attempt++) {
     try {
-      return await fn()
+      return await fn();
     } catch (error) {
-      lastError = error
+      lastError = error;
 
       // Check if we should retry
-      const isLastAttempt = attempt === opts.maxAttempts + 1
+      const isLastAttempt = attempt === opts.maxAttempts + 1;
       if (isLastAttempt || !opts.shouldRetry(error, attempt)) {
-        throw error
+        throw error;
       }
 
       // Calculate delay
       const delay = applyJitter(
         calculateDelay(attempt, opts.backoff, opts.baseDelay, opts.maxDelay),
         opts.jitter,
-      )
+      );
 
       // Notify
-      opts.onRetry(error, attempt, delay)
+      opts.onRetry(error, attempt, delay);
 
       // Wait
-      await sleep(delay)
+      await sleep(delay);
     }
   }
 
   // Should never reach here, but TypeScript needs it
-  throw lastError
+  throw lastError;
 }
 
 /**
@@ -109,36 +109,36 @@ export function retrySync<T>(
   fn: () => T,
   options: RetryOptions = {},
 ): T {
-  const opts: Required<RetryOptions> = { ...DEFAULT_RETRY_OPTIONS, ...options }
-  let lastError: unknown
+  const opts: Required<RetryOptions> = { ...DEFAULT_RETRY_OPTIONS, ...options };
+  let lastError: unknown;
 
   for (let attempt = 1; attempt <= opts.maxAttempts + 1; attempt++) {
     try {
-      return fn()
+      return fn();
     } catch (error) {
-      lastError = error
+      lastError = error;
 
-      const isLastAttempt = attempt === opts.maxAttempts + 1
+      const isLastAttempt = attempt === opts.maxAttempts + 1;
       if (isLastAttempt || !opts.shouldRetry(error, attempt)) {
-        throw error
+        throw error;
       }
 
       const delay = applyJitter(
         calculateDelay(attempt, opts.backoff, opts.baseDelay, opts.maxDelay),
         opts.jitter,
-      )
+      );
 
-      opts.onRetry(error, attempt, delay)
+      opts.onRetry(error, attempt, delay);
 
       // Synchronous delay (blocking)
-      const start = Date.now()
+      const start = Date.now();
       while (Date.now() - start < delay) {
         // Busy wait - not ideal but necessary for sync
       }
     }
   }
 
-  throw lastError
+  throw lastError;
 }
 
 /**
@@ -147,15 +147,15 @@ export function retrySync<T>(
 export function createRetryer(defaultOptions: RetryOptions = {}) {
   return {
     async retry<T>(fn: () => Promise<T>, overrides: RetryOptions = {}): Promise<T> {
-      return retry(fn, { ...defaultOptions, ...overrides })
+      return retry(fn, { ...defaultOptions, ...overrides });
     },
     retrySync<T>(fn: () => T, overrides: RetryOptions = {}): T {
-      return retrySync(fn, { ...defaultOptions, ...overrides })
+      return retrySync(fn, { ...defaultOptions, ...overrides });
     },
-  }
+  };
 }
 
 export {
   calculateDelay,
   applyJitter,
-}
+};

@@ -2,9 +2,9 @@
  * Retry configuration options
  */
 
-export type BackoffStrategy = 'fixed' | 'exponential' | 'linear'
+export type BackoffStrategy = 'fixed' | 'exponential' | 'linear';
 
-export type JitterStrategy = 'none' | 'full' | 'equal'
+export type JitterStrategy = 'none' | 'full' | 'equal';
 
 export interface RetryOptions {
   /** Maximum number of retry attempts (default: 3) */
@@ -31,4 +31,4 @@ export const DEFAULT_RETRY_OPTIONS: Required<RetryOptions> = {
   jitter: 'full',
   shouldRetry: () => true,
   onRetry: () => {},
-}
+};

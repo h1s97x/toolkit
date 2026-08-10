@@ -1,5 +1,5 @@
 // Core exports
-export { BaseError } from './base-error'
+export { BaseError } from './base-error';
 
 // Error classes
 export {
@@ -14,7 +14,7 @@ export {
   ConfigurationError,
   DatabaseError,
   ServiceUnavailableError,
-} from './errors'
+} from './errors';
 
 // Utilities
 export {
@@ -24,7 +24,7 @@ export {
   fromUnknown,
   isErrorOfType,
   getErrorChain,
-} from './utils'
+} from './utils';
 
 // Types
 export type {
@@ -32,4 +32,4 @@ export type {
   ErrorContext,
   SerializedError,
   BaseErrorOptions,
-} from './types'
+} from './types';
