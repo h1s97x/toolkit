@@ -103,6 +103,9 @@ main:
           script: pnpm build
         - name: test
           script: pnpm test
+        - name: Update version
+          # 修改 package.json 中的 version 为当前 tag，但不会提交代码
+          script: npm version $CNB_BRANCH --no-git-tag-version
         - name: publish-npm
           image: tencentcom/npm
           settings:
