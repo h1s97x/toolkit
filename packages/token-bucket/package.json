@@ -27,7 +27,7 @@
     "prepublishOnly": "pnpm build"
   },
   "devDependencies": {
-    "vitest": "^2.1.9"
+    "vitest": "^3.2.6"
   },
   "keywords": [
     "rate-limiter",
