@@ -103,18 +103,13 @@ main:
           script: pnpm build
         - name: test
           script: pnpm test
-        - name: Update version
-          # 修改 package.json 中的 version 为当前 tag，但不会提交代码
-          script: npm version $CNB_BRANCH --no-git-tag-version
-        - name: publish-npm
-          image: tencentcom/npm
-          settings:
-            username: $CNB_TOKEN_USER_NAME
-            token: $CNB_TOKEN
-            email: $CNB_COMMITTER_EMAIL
-            registry: $NPM_REGISTRY
-            folder: ./
-            fail_on_version_conflict: true
+        - name: pin-version
+          # 将各子包 version 对齐为 tag 名（如 @h1s97x/api-client@0.1.2 → 0.1.2），不提交代码
+          script: pnpm -r exec -- pnpm version $CNB_BRANCH --no-git-tag-version
+        - name: publish
+          # 只发布版本号尚未存在于制品库的包；workspace:* 依赖会在打包时替换为真实版本
+          script: |
+            pnpm -r publish --no-git-checks --registry="$NPM_REGISTRY"
       endStages:
         - name: sync-tag-to-github
           image: tencentcom/git-sync
