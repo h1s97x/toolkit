@@ -45,6 +45,6 @@
   },
   "homepage": "https://github.com/h1s97x/toolkit/tree/main/packages/result",
   "devDependencies": {
-    "vitest": "^2.1.9"
+    "vitest": "^3.2.6"
   }
 }
