@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "note": "示例：xyj-api 风格的 capabilities 注册表（mcp 字段自带）",
+  "capabilities": [
+    {
+      "id": "capabilities",
+      "method": "GET",
+      "path": "/v1/capabilities",
+      "auth": true,
+      "requiresGateway": false,
+      "mcpTool": "xyj_capabilities",
+      "mcpDescription": "列出本服务的全部能力与对应端点（离线）",
+      "mcpInputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "report_apply",
+      "method": "POST",
+      "path": "/v1/query/report-apply",
+      "auth": true,
+      "requiresGateway": true,
+      "timeoutKind": "long",
+      "mcpTool": "xyj_report_apply",
+      "mcpDescription": "申请报告；成功时返回 taskNo 供后续查询使用",
+      "mcpInputSchema": {
+        "type": "object",
+        "properties": {
+          "company_name": {
+            "type": "string",
+            "description": "企业名称"
+          },
+          "nsrsbh": {
+            "type": "string",
+            "description": "统一社会信用代码"
+          },
+          "report_key": {
+            "type": "string",
+            "description": "报告产品 key"
+          }
+        },
+        "required": [
+          "company_name",
+          "nsrsbh",
+          "report_key"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

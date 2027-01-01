@@ -25,6 +25,9 @@ export class BaseError extends Error {
   public readonly severity: ErrorSeverity;
   public readonly context: ErrorContext;
   public readonly exposeDetails: boolean;
+  public readonly category?: string;
+  public readonly retryable?: boolean;
+  public readonly exitCode?: number;
   public readonly cause?: Error | unknown;
 
   constructor(message: string, options: BaseErrorOptions) {
@@ -46,6 +49,9 @@ export class BaseError extends Error {
     this.severity = options.severity ?? 'error';
     this.context = options.context ?? {};
     this.exposeDetails = options.exposeDetails ?? false;
+    this.category = options.category;
+    this.retryable = options.retryable;
+    this.exitCode = options.exitCode;
 
     // Support ES2022 Error cause chaining
     if (options.cause) {
@@ -72,6 +78,9 @@ export class BaseError extends Error {
       cause: this.cause instanceof BaseError ? this.cause.toJSON() : undefined,
       // Only include stack in non-production
       stack: isProduction ? undefined : this.stack,
+      ...(this.category !== undefined ? { category: this.category } : {}),
+      ...(this.retryable !== undefined ? { retryable: this.retryable } : {}),
+      ...(this.exitCode !== undefined ? { exitCode: this.exitCode } : {}),
     };
   }
 

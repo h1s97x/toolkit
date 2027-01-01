@@ -1,0 +1,191 @@
+{
+  "version": 2,
+  "note": "平台侧治理契约的唯一真源（h1s97x/toolkit 的 contract/governance.json）。字段名、信封、usage、metrics、日志、重试边界、超时、幂等与错误模型的统一约定。业务语义与项目专属错误码由各项目声明。elecredit / altdatahub / xyj-api 三仓的 contract/governance.json 必须通过 tools/kit_sync.py 从本仓同步并钉住版本，禁止手改。",
+  "source": "h1s97x/toolkit/contract/governance.json",
+  "env": {
+    "authBackend": "SERVICE_AUTH_BACKEND",
+    "quotaBackend": "SERVICE_QUOTA_BACKEND",
+    "metricsBackend": "SERVICE_METRICS_BACKEND",
+    "retryMaxAttempts": "SERVICE_RETRY_MAX_ATTEMPTS",
+    "breakerThreshold": "SERVICE_BREAKER_THRESHOLD",
+    "breakerCooldown": "SERVICE_BREAKER_COOLDOWN"
+  },
+  "tokenPolicy": {
+    "fields": [
+      "perMinute",
+      "perDay",
+      "monthlyCap",
+      "allowedCapabilities"
+    ],
+    "legacyAliases": {
+      "allowedProducts": "allowedCapabilities"
+    },
+    "hashOnlyRegistry": true
+  },
+  "envelope": {
+    "successField": "success",
+    "optionalFields": [
+      "request_id",
+      "retryable",
+      "degrade_reason",
+      "category",
+      "code"
+    ],
+    "rateLimitStatus": 429,
+    "rateLimitHeader": "Retry-After",
+    "quotaRetryable": false,
+    "idempotencyHeader": "Idempotency-Key"
+  },
+  "usageEvent": {
+    "fields": [
+      "caller",
+      "capability",
+      "product_code",
+      "outcome",
+      "count"
+    ],
+    "forbidden": [
+      "token",
+      "authorization",
+      "private_key",
+      "company_name",
+      "id_no",
+      "nsrsbh"
+    ]
+  },
+  "metrics": {
+    "counterTemplate": "{project}_requests_total",
+    "breakerTemplate": "{project}_breaker_open",
+    "labels": [
+      "caller",
+      "capability",
+      "product_code",
+      "outcome"
+    ]
+  },
+  "logs": {
+    "allowed": [
+      "request_id",
+      "caller",
+      "capability",
+      "product_code",
+      "duration_ms",
+      "outcome",
+      "degrade_reason"
+    ],
+    "forbidden": [
+      "token",
+      "authorization",
+      "eds_account",
+      "xyj_private_key",
+      "company_name",
+      "id_no",
+      "nsrsbh"
+    ]
+  },
+  "retry": {
+    "defaultMaxAttempts": 3,
+    "retryableCategories": [
+      "transport",
+      "upstream"
+    ],
+    "neverRetryCategories": [
+      "validation",
+      "authentication",
+      "billing",
+      "rate_limit",
+      "configuration",
+      "contract",
+      "signature",
+      "verify",
+      "internal",
+      "pending"
+    ],
+    "timeouts": {
+      "connectSeconds": 10,
+      "requestSeconds": 15,
+      "longRequestSeconds": 60
+    },
+    "backoff": {
+      "baseSeconds": 0.5,
+      "maxSeconds": 8.0,
+      "jitterFraction": 0.25
+    },
+    "honorRetryAfter": true,
+    "retryAfterHeader": "Retry-After",
+    "maxRetryAfterSeconds": 60,
+    "sideEffectWithoutIdempotencyKey": {
+      "maxAttempts": 1
+    },
+    "projects": {
+      "altdatahub": {
+        "metricPrefix": "altdatahub",
+        "defaultMaxAttempts": 3,
+        "billable": false,
+        "sideEffect": false,
+        "neverRetryCodes": [
+          "1000",
+          "2000",
+          "3000"
+        ],
+        "note": "EDS 语义：9999 可重试；2000 要分页；3000 无权限不重试。"
+      },
+      "elecredit": {
+        "metricPrefix": "elecredit",
+        "defaultMaxAttempts": 1,
+        "billable": true,
+        "sideEffect": false,
+        "neverRetryCodes": [
+          "SYS005"
+        ],
+        "note": "按次计费，查无结果也计费；余额不足永不重试。提供幂等键后可评估将 defaultMaxAttempts 提到 3。"
+      },
+      "xyj-api": {
+        "metricPrefix": "xyj",
+        "defaultMaxAttempts": 1,
+        "billable": true,
+        "sideEffect": true,
+        "neverRetryCodes": [
+          "BAD_SIGNATURE",
+          "BAD_PUBLIC_KEY"
+        ],
+        "note": "签名/验签失败与报告申请类操作不重试，避免重复计费；无幂等键时默认最多 1 次。"
+      }
+    }
+  },
+  "errors": {
+    "fields": [
+      "category",
+      "retryable",
+      "exitCode"
+    ],
+    "categories": [
+      "validation",
+      "configuration",
+      "contract",
+      "signature",
+      "pending",
+      "authentication",
+      "billing",
+      "upstream",
+      "transport",
+      "verify",
+      "rate_limit",
+      "internal"
+    ],
+    "exitCodes": {
+      "validation": 2,
+      "configuration": 2,
+      "contract": 2,
+      "signature": 2,
+      "pending": 2,
+      "authentication": 3,
+      "billing": 3,
+      "upstream": 4,
+      "transport": 4,
+      "verify": 4,
+      "rate_limit": 4,
+      "internal": 1
+    }
+  }
+}

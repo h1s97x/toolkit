@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "note": "平台侧治理契约：字段名、信封、usage、metrics、日志与重试边界的统一约定。本文件是 JSON 兼容 YAML，标准库可直接解析；业务语义与项目专属错误码由各项目声明。",
+  "source": "service-template/contracts/governance.yaml",
+  "env": {
+    "authBackend": "SERVICE_AUTH_BACKEND",
+    "quotaBackend": "SERVICE_QUOTA_BACKEND",
+    "metricsBackend": "SERVICE_METRICS_BACKEND",
+    "retryMaxAttempts": "SERVICE_RETRY_MAX_ATTEMPTS",
+    "breakerThreshold": "SERVICE_BREAKER_THRESHOLD",
+    "breakerCooldown": "SERVICE_BREAKER_COOLDOWN"
+  },
+  "tokenPolicy": {
+    "fields": ["perMinute", "perDay", "monthlyCap", "allowedCapabilities"],
+    "legacyAliases": {"allowedProducts": "allowedCapabilities"},
+    "hashOnlyRegistry": true
+  },
+  "envelope": {
+    "successField": "success",
+    "optionalFields": ["request_id", "retryable", "degrade_reason", "category", "code"],
+    "rateLimitStatus": 429,
+    "rateLimitHeader": "Retry-After",
+    "quotaRetryable": false
+  },
+  "usageEvent": {
+    "fields": ["caller", "capability", "product_code", "outcome", "count"],
+    "forbidden": ["token", "authorization", "private_key", "company_name", "id_no", "nsrsbh"]
+  },
+  "metrics": {
+    "counterTemplate": "{project}_requests_total",
+    "breakerTemplate": "{project}_breaker_open",
+    "labels": ["caller", "capability", "product_code", "outcome"]
+  },
+  "logs": {
+    "allowed": ["request_id", "caller", "capability", "product_code", "duration_ms", "outcome", "degrade_reason"],
+    "forbidden": ["token", "authorization", "eds_account", "xyj_private_key", "company_name", "id_no", "nsrsbh"]
+  },
+  "retry": {
+    "defaultMaxAttempts": 1,
+    "retryableCategories": ["transport", "upstream"],
+    "neverRetryCategories": ["validation", "authentication", "rate_limit", "configuration", "contract"],
+    "projects": {
+      "altdatahub": {
+        "metricPrefix": "altdatahub",
+        "defaultMaxAttempts": 3,
+        "neverRetryCodes": ["1000", "2000", "3000"],
+        "note": "EDS 语义：9999 可重试；2000 要分页；3000 无权限不重试。"
+      },
+      "elecredit": {
+        "metricPrefix": "elecredit",
+        "defaultMaxAttempts": 1,
+        "neverRetryCodes": ["SYS005"],
+        "note": "按次计费，查无结果也计费；余额不足永不重试。"
+      },
+      "xyj-api": {
+        "metricPrefix": "xyj",
+        "defaultMaxAttempts": 1,
+        "neverRetryCodes": ["BAD_SIGNATURE", "BAD_PUBLIC_KEY"],
+        "note": "签名/验签失败与报告申请类操作不重试，避免重复计费。"
+      }
+    }
+  }
+}

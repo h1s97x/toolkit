@@ -32,6 +32,12 @@ export interface SerializedError {
   cause?: SerializedError | null
   /** Stack trace (in development) */
   stack?: string
+  /** Data-SDK unified error model category */
+  category?: string
+  /** Whether the failed operation is retryable */
+  retryable?: boolean
+  /** CLI exit code (0 success, 1 internal, 2 input/config, 3 auth/billing, 4 upstream) */
+  exitCode?: number
 }
 
 /**
@@ -50,4 +56,10 @@ export interface BaseErrorOptions {
   cause?: Error | unknown
   /** Whether to expose internal details in production */
   exposeDetails?: boolean
+  /** Data-SDK unified error model category */
+  category?: string
+  /** Whether the failed operation is retryable */
+  retryable?: boolean
+  /** CLI exit code */
+  exitCode?: number
 }

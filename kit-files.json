@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "note": "toolkit data-sdk 治理基线的消费者文件清单与版本。消费者仓库通过 tools/kit_sync.py sync 复制这些文件到本地并写入 contract/kit-pin.json（含 sha256 与 ref）。",
+  "files": [
+    "contract/governance.json",
+    "tools/check_governance.py",
+    "tools/kit_sync.py"
+  ]
+}

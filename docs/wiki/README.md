@@ -41,3 +41,4 @@ pnpm lint && pnpm type-check
 - 仓库：https://cnb.cool/h1s97x/tools/toolkit
 - GitHub 镜像：https://github.com/h1s97x/toolkit
 - 根 README：[../README.md](../../README.md)
+- Data-SDK 共享基线：[../data-sdk/README.md](../data-sdk/README.md)（治理契约、重试/幂等/错误模型规范、Python 共享层、MCP 生成器、三仓接入）

@@ -56,6 +56,7 @@
 | [`@h1s97x/retry`](../../packages/retry/README.md)                 | 0.1.1 | Tool     | 类型安全重试：固定/线性/指数退避 + 三种抖动策略              |
 | [`@h1s97x/api-client`](../../packages/api-client/README.md)       | 0.1.2 | Business | Next.js 统一响应构建器（服务端）+ HTTP 客户端（浏览器）      |
 | [`@h1s97x/react-hooks`](../../packages/react-hooks/README.md)     | 0.1.2 | Business | 生产级 React Hooks：防抖、异步状态、移动端检测、API 请求     |
+| [`@h1s97x/data-sdk`](../../packages/data-sdk/README.md)           | 0.1.0 | Business | 数据 SDK 共享基线：治理重试策略、错误模型、幂等、MCP 工具生成（另有 Python 子包 `python/data_sdk_kit` 与 `contract/governance.json`，见 [data-sdk 文档](../data-sdk/README.md)） |
 
 ## 4. 整体架构图
 
