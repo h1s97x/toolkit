@@ -11,7 +11,7 @@ export default tseslint.config(
       typescript.configs.recommended,
       ...tseslint.configs.recommended,
     ],
-    files: ['**/*.ts'],
+    files: ['**/*.ts', '**/*.tsx'],
     plugins: {
       '@stylistic': stylistic,
     },
