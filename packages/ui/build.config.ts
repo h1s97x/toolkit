@@ -1,7 +1,7 @@
 import { defineBuildConfig } from 'unbuild';
 
 export default defineBuildConfig({
-  entries: ['./src/index', './src/tokens'],
+  entries: ['./src/index', './src/tokens', './src/v2-tokens'],
   outDir: 'dist',
   declaration: 'compatible',
   rollup: {

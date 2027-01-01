@@ -24,7 +24,17 @@
       "types": "./src/tokens.ts",
       "import": "./src/tokens.ts"
     },
-    "./styles.css": "./styles.css"
+    "./styles.css": "./styles.css",
+    "./v2-tokens": {
+      "types": "./dist/v2-tokens.d.ts",
+      "import": "./dist/v2-tokens.mjs",
+      "require": "./dist/v2-tokens.cjs"
+    },
+    "./source/v2-tokens": {
+      "types": "./src/v2-tokens.ts",
+      "import": "./src/v2-tokens.ts"
+    },
+    "./v2.css": "./v2.css"
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
@@ -33,10 +43,12 @@
     "dist",
     "src",
     "styles.css",
+    "v2.css",
     "README.md"
   ],
   "sideEffects": [
-    "./styles.css"
+    "./styles.css",
+    "./v2.css"
   ],
   "scripts": {
     "build": "unbuild",
