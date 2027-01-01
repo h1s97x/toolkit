@@ -1,0 +1,15 @@
+{
+  "basic": {
+    "method": "POST",
+    "path": "/v1/query/basic"
+  },
+  "shareholding": {
+    "method": "POST",
+    "path": "/v1/query/shareholding",
+    "timeoutKind": "long"
+  },
+  "normalize": {
+    "method": "POST",
+    "path": "/v1/normalize"
+  }
+}

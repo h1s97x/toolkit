@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "tools": {
+    "altdatahub_categories": {
+      "capability": "categories",
+      "path": "/v1/categories",
+      "description": "列出产品大类（离线）",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    "altdatahub_catalog": {
+      "capability": "catalog",
+      "path": "/v1/catalog",
+      "description": "列出产品清单；可按大类过滤（离线）",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "大类 key"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

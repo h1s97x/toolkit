@@ -1,0 +1,43 @@
+{
+  "version": 3,
+  "note": "示例向量：仅用于演示结构与消费者标记校验，不是业务契约。",
+  "meta": {
+    "authority": "示例文件；真实向量见各项目 contract/vectors.json",
+    "consumers": [
+      "examples/data-sdk/vectors/consumer.py",
+      "examples/data-sdk/vectors/consumer.ts"
+    ]
+  },
+  "canonical": [
+    {
+      "id": "canonical-01",
+      "name": "示例：小写排序",
+      "body": {
+        "b": "2",
+        "A": "1"
+      },
+      "expect": "A=1&b=2"
+    },
+    {
+      "id": "canonical-02",
+      "name": "示例：空数组",
+      "body": {
+        "list": []
+      },
+      "expect": "list="
+    }
+  ],
+  "errors": [
+    {
+      "id": "error-01",
+      "name": "示例：参数错误",
+      "payload": {
+        "code": "1000"
+      },
+      "expect": {
+        "category": "validation",
+        "retryable": false
+      }
+    }
+  ]
+}

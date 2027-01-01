@@ -131,15 +131,16 @@ coverage: {
 
 | 包              | 测试文件 | 用例数  |
 | --------------- | -------- | ------- |
-| `errors`        | 1        | 33      |
+| `errors`        | 1        | 35      |
 | `result`        | 3        | 37      |
 | `logger`        | 4        | 36      |
 | `token-bucket`  | 1        | 7       |
 | `request-queue` | 1        | 12      |
-| `retry`         | 2        | 18      |
+| `retry`         | 3        | 25      |
 | `api-client`    | 2        | 29      |
 | `react-hooks`   | 4        | 21      |
-| **合计**        | **18**   | **193** |
+| `data-sdk`      | 6        | 62      |
+| **合计**        | **25**   | **264** |
 
 ```bash
 # 单包测试
@@ -147,6 +148,9 @@ pnpm --filter @h1s97x/errors test
 
 # 覆盖率
 pnpm test:coverage
+
+# Python 共享层（仅标准库）
+python3 -m unittest discover -s python/tests
 ```
 
 ## 7. 代码规范

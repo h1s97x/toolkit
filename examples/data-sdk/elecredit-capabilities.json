@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "note": "示例：elecredit 风格纯能力表（无 mcp 字段，靠 prefix + routes 派生）",
+  "capabilities": [
+    {
+      "id": "basic",
+      "sdkMethod": "deep",
+      "label": "企业基本信息查询",
+      "productCode": "P0010058",
+      "args": {
+        "company_name": "ent_name"
+      }
+    },
+    {
+      "id": "shareholding",
+      "sdkMethod": "graph",
+      "label": "企业股权穿透",
+      "productCode": "P0020023",
+      "args": {
+        "company_name": "ent_info",
+        "level": "level",
+        "ratio": "ratio"
+      },
+      "optional": [
+        "level",
+        "ratio"
+      ]
+    },
+    {
+      "id": "normalize",
+      "sdkMethod": "fuzzy",
+      "label": "企业名称标准化",
+      "productCode": "P0000001",
+      "args": {
+        "company_name": "name"
+      }
+    }
+  ]
+}

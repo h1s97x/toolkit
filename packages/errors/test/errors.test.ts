@@ -23,6 +23,30 @@ import {
 } from '../src';
 
 describe('BaseError', () => {
+  it('should carry optional data-sdk error model fields', () => {
+    const error = new BaseError('Rate limited', {
+      code: 'RATE_LIMITED',
+      statusCode: 429,
+      category: 'rate_limit',
+      retryable: false,
+      exitCode: 4,
+    });
+    expect(error.category).toBe('rate_limit');
+    expect(error.retryable).toBe(false);
+    expect(error.exitCode).toBe(4);
+    const serialized = error.toJSON();
+    expect(serialized.category).toBe('rate_limit');
+    expect(serialized.retryable).toBe(false);
+    expect(serialized.exitCode).toBe(4);
+  });
+
+  it('should omit data-sdk error model fields when not provided', () => {
+    const error = new BaseError('Plain', { code: 'PLAIN' });
+    expect(error.category).toBeUndefined();
+    const serialized = error.toJSON();
+    expect(serialized.category).toBeUndefined();
+  });
+
   it('should create error with correct properties', () => {
     const error = new BaseError('Test error', {
       code: 'TEST_ERROR',

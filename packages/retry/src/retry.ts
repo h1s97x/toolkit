@@ -55,10 +55,55 @@ function applyJitter(
 }
 
 /**
- * Sleep for specified milliseconds
+ * Parse an HTTP Retry-After header value into seconds.
+ * Supports numeric seconds (including decimals) and HTTP-date; invalid/empty returns null.
  */
-function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
+export function parseRetryAfter(value: unknown, nowMs: number = Date.now()): number | null {
+  if (value === undefined || value === null) {
+    return null;
+  }
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? Math.max(0, value) : null;
+  }
+  if (typeof value !== 'string') {
+    return null;
+  }
+  const text = value.trim();
+  if (!text) {
+    return null;
+  }
+  if (/^[+-]?\d+(\.\d+)?$/.test(text)) {
+    return Math.max(0, Number(text));
+  }
+  const parsed = Date.parse(text);
+  if (Number.isNaN(parsed)) {
+    return null;
+  }
+  return Math.max(0, (parsed - nowMs) / 1000);
+}
+
+/**
+ * Resolve delay for a failed attempt: backoff + jitter, then honor Retry-After if provided.
+ * Throws when Retry-After exceeds maxRetryAfterDelay (stop retrying).
+ */
+function resolveDelay(
+  error: unknown,
+  attempt: number,
+  opts: Required<RetryOptions>,
+): number {
+  const computed = calculateDelay(attempt, opts.backoff, opts.baseDelay, opts.maxDelay);
+  let delay = opts.jitterFraction > 0
+    ? computed * (1 - Math.min(1, Math.max(0, opts.jitterFraction)) * opts.random())
+    : applyJitter(computed, opts.jitter);
+
+  const retryAfterMs = opts.getRetryAfter(error, attempt);
+  if (typeof retryAfterMs === 'number' && Number.isFinite(retryAfterMs) && retryAfterMs >= 0) {
+    if (retryAfterMs > opts.maxRetryAfterDelay) {
+      throw error;
+    }
+    delay = Math.max(delay, retryAfterMs);
+  }
+  return Math.max(0, delay);
 }
 
 /**
@@ -83,17 +128,14 @@ export async function retry<T>(
         throw error;
       }
 
-      // Calculate delay
-      const delay = applyJitter(
-        calculateDelay(attempt, opts.backoff, opts.baseDelay, opts.maxDelay),
-        opts.jitter,
-      );
+      // Calculate delay (backoff + jitter, honoring Retry-After)
+      const delay = resolveDelay(error, attempt, opts);
 
       // Notify
       opts.onRetry(error, attempt, delay);
 
       // Wait
-      await sleep(delay);
+      await opts.sleep(delay);
     }
   }
 
@@ -123,10 +165,7 @@ export function retrySync<T>(
         throw error;
       }
 
-      const delay = applyJitter(
-        calculateDelay(attempt, opts.backoff, opts.baseDelay, opts.maxDelay),
-        opts.jitter,
-      );
+      const delay = resolveDelay(error, attempt, opts);
 
       opts.onRetry(error, attempt, delay);
 

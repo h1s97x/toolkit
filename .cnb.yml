@@ -34,6 +34,10 @@ NPM_REGISTRY: "https://npm.cnb.cool/h1s97x/toolkit/-/packages/"
       diffLines: 90
       breakIfNoCoverage: true
 
+.python-env: &python-env
+  docker:
+    image: python:3.12
+
 # ── 推送：质量门禁 + GitHub 同步 ─────────────────
 main:
   push:
@@ -53,6 +57,17 @@ main:
             branch: main
             push_tags: true
             force: true
+    - name: python-quality-gates
+      <<: *python-env
+      stages:
+        - name: python unit tests
+          script: python -m unittest discover -s python/tests
+        - name: governance contract check
+          script: |
+            set -e
+            python tools/check_governance.py --project altdatahub --metric-prefix altdatahub
+            python tools/check_governance.py --project elecredit --metric-prefix elecredit
+            python tools/check_governance.py --project xyj-api --metric-prefix xyj
 
 # ── PR：质量门禁（增量覆盖率）───────────────────
 "**":
@@ -60,6 +75,17 @@ main:
     - name: pr-quality-gates
       <<: *node-env
       stages: *quality-gates
+    - name: pr-python-quality-gates
+      <<: *python-env
+      stages:
+        - name: python unit tests
+          script: python -m unittest discover -s python/tests
+        - name: governance contract check
+          script: |
+            set -e
+            python tools/check_governance.py --project altdatahub --metric-prefix altdatahub
+            python tools/check_governance.py --project elecredit --metric-prefix elecredit
+            python tools/check_governance.py --project xyj-api --metric-prefix xyj
     # PR 自动分配处理人（规则可按需调整）
     - name: pr-auto-assign
       <<: *node-env

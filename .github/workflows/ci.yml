@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    name: Node quality gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Enable pnpm
+        run: corepack enable
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Build
+        run: pnpm build
+      - name: Type check
+        run: pnpm type-check
+      - name: Test with coverage
+        run: pnpm test:coverage
+
+  python:
+    name: Python quality gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python unit tests
+        run: python -m unittest discover -s python/tests
+      - name: Governance contract check
+        run: |
+          set -e
+          python tools/check_governance.py --project altdatahub --metric-prefix altdatahub
+          python tools/check_governance.py --project elecredit --metric-prefix elecredit
+          python tools/check_governance.py --project xyj-api --metric-prefix xyj

@@ -17,6 +17,24 @@ Shared infrastructure packages for the product group — reducing duplication an
 | [04 · Build, Test & Release](./docs/wiki/04-build-and-release.md)  | Scripts, unbuild/vitest config, Changesets, CNB pipeline        |
 | [05 · Development Guide](./docs/wiki/05-development.md)            | Workflows, conventions, FAQ, design tradeoffs                   |
 
+### Data-SDK shared baseline
+
+📦 **[docs/data-sdk](./docs/data-sdk/README.md)** — governance contract, retry/idempotency/error model spec,
+MCP generator, Python stdlib package and adoption guide for `elecredit` / `altdatahub` / `xyj-api`.
+
+| Doc                                                                  | Content                                                          |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [data-sdk/README](./docs/data-sdk/README.md)                         | Overview, layout, version and quick verification                 |
+| [data-sdk/retry-spec](./docs/data-sdk/retry-spec.md)                 | Timeouts, retry limits, backoff/jitter, Retry-After, breaker     |
+| [data-sdk/idempotency](./docs/data-sdk/idempotency.md)               | `Idempotency-Key` contract and helpers                           |
+| [data-sdk/errors](./docs/data-sdk/errors.md)                         | Unified error model: category / retryable / exitCode             |
+| [data-sdk/mcp-generator](./docs/data-sdk/mcp-generator.md)           | Capabilities registry → MCP tools generator and server           |
+| [data-sdk/adoption](./docs/data-sdk/adoption.md)                     | Consumer repo integration steps, CI gates and upgrade flow       |
+| [data-sdk/cnb-mirror](./docs/data-sdk/cnb-mirror.md)                 | CNB source repo vs GitHub mirror, pipelines, baseline tag notes  |
+
+Shared baseline files: `contract/governance.json`, `tools/check_governance.py`, `tools/kit_sync.py`,
+`kit-files.json`; Python package in `python/` (`data_sdk_kit`, stdlib only); examples in `examples/data-sdk/`.
+
 ## Packages
 
 | Package                                           | Version | Layer    | Description                                                                                                |
@@ -29,6 +47,7 @@ Shared infrastructure packages for the product group — reducing duplication an
 | [@h1s97x/retry](./packages/retry)                 | 0.1.1   | Tool     | Type-safe retry logic with exponential backoff and jitter                                                  |
 | [@h1s97x/api-client](./packages/api-client)       | 0.1.2   | Business | Type-safe API response format (server) and HTTP client (browser) for Next.js                               |
 | [@h1s97x/react-hooks](./packages/react-hooks)     | 0.1.2   | Business | Production-ready React hooks: debounce, async state, mobile detection, API fetch                           |
+| [@h1s97x/data-sdk](./packages/data-sdk)           | 0.1.0   | Business | Data-SDK shared baseline: governance retry policy, error model, idempotency, MCP generator (TS)            |
 
 ### Dependency layering
 
@@ -49,6 +68,9 @@ Packages are organized into **core → base → tool → business** layers and c
 pnpm install
 pnpm build
 pnpm test
+
+# Python shared layer (stdlib only)
+python3 -m unittest discover -s python/tests
 ```
 
 ## Publishing

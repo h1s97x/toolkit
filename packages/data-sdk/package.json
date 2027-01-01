@@ -1,0 +1,54 @@
+{
+  "name": "@h1s97x/data-sdk",
+  "version": "0.1.0",
+  "description": "Shared data-SDK baseline: governance retry policy, unified error model, idempotency, usage/metrics, vectors validation and capabilities-to-MCP tool generator",
+  "author": "h1s97x",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "unbuild",
+    "dev": "unbuild --stub",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@h1s97x/errors": "workspace:*",
+    "@h1s97x/retry": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  },
+  "keywords": [
+    "data-sdk",
+    "retry",
+    "idempotency",
+    "mcp",
+    "capabilities",
+    "vectors",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/h1s97x/toolkit.git",
+    "directory": "packages/data-sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/h1s97x/toolkit/issues"
+  },
+  "homepage": "https://github.com/h1s97x/toolkit/tree/main/packages/data-sdk"
+}
