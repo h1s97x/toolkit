@@ -86,6 +86,36 @@ import { Button, Card, PageHeader, StatCard, Topbar } from '@h1s97x/ui/source';
 | P2 | data-docs | Docusaurus 默认主题，独立视觉 | 通过 CSS 变量覆盖 Infima 主色/字体/圆角，接入统一页脚与文档卡片 |
 | P2 | CreditGraph | Vite + 自写 CSS，紫色渐变首页与其余项目差异最大 | 替换首页主色为品牌蓝，接入 token 变量、卡片与按钮规范 |
 
+## v2 设计层（opt-in，`.v2` 作用域）
+
+Visdom v2 原型沉淀出的第二套视觉语言（品牌蓝 `#2155E0` + 墨色 CTA、暖白画布 `#F6F7F8`、232px 侧栏、56px 顶栏、表格/图表规范）。**完全 opt-in**：选择器全部限定在 `.v2` 容器内、变量全部为 `--v2-*`，与上面的 v1 `styles.css` / `uiTokens` 互不影响，InvoiceVision、workbench 无需改动。
+
+```css
+/* globals.css（Tailwind v4 项目放在 @import 'tailwindcss'; 之后） */
+@import '@h1s97x/ui/v2.css';
+```
+
+```tsx
+// 应用壳根容器加 .v2，内部即可使用原型同名类（.sb/.tb/.page/.card/.btn/.tbl 等）
+<div className="v2">{children}</div>
+```
+
+```ts
+// 框架无关 token（与 v2.css 的 --v2-* 一一对应）
+import { uiV2Tokens, uiV2CssVariables, applyUiV2Tokens } from '@h1s97x/ui/v2-tokens';
+```
+
+| 类别 | 规范 |
+| --- | --- |
+| 品牌/强调 | accent `#2155E0`（hover `#1B47C2`，soft `#EEF2FE`，line `#D3DDFB`）；主 CTA 用墨色 `#16181D` |
+| 中性色 | 画布 `#F6F7F8`、卡片 `#FFFFFF`、侧栏 `#FBFBFA`、分割线 `#E8EAEE`、正文 `#1B1E26`、次要 `#5D6575`、辅助 `#8B93A1` |
+| 数据色 | teal `#1E9C8F` / amber `#C98A1E` / green `#12805C` / red `#C3463C` / violet `#6E5BD6`（各带 soft 底） |
+| 圆角/阴影 | `--v2-r-xs..2xl` 6/8/10/12/14/18px；`--v2-sh-1/2/3/pop` |
+| 布局 | 侧栏 `232px`（`--v2-sb-w`）、顶栏 `56px`（`--v2-tb-h`）、内容区 `.page` 最大 1296px |
+| 字体 | Inter + PingFang SC / Noto Sans CJK SC；数字 `tabular-nums` |
+
+组件类清单见 `v2.css` 与 Visdom `src/components/v2/*`（原型同名：`.sb`、`.tb`、`.page`、`.ph`、`.card`、`.btn-*`、`.tag`、`.grade-*`、`.stats/.stat`、`.tbl`、`.tabs/.seg/.chips`、`.drawer`、`.cmd`、`.toast`、`.callout`、`.empty`、`.skel`、`.paper` 等）。
+
 ## 开发
 
 ```bash
