@@ -1,0 +1,74 @@
+{
+  "name": "@h1s97x/ui",
+  "version": "0.1.0",
+  "description": "Haina unified design tokens, CSS foundation and React primitives for product frontends",
+  "author": "h1s97x",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./tokens": {
+      "types": "./dist/tokens.d.ts",
+      "import": "./dist/tokens.mjs",
+      "require": "./dist/tokens.cjs"
+    },
+    "./source": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./source/tokens": {
+      "types": "./src/tokens.ts",
+      "import": "./src/tokens.ts"
+    },
+    "./styles.css": "./styles.css"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src",
+    "styles.css",
+    "README.md"
+  ],
+  "sideEffects": [
+    "./styles.css"
+  ],
+  "scripts": {
+    "build": "unbuild",
+    "dev": "unbuild --stub",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "pnpm build"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "vitest": "^2.1.9"
+  },
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "react",
+    "css",
+    "ui",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/h1s97x/toolkit.git",
+    "directory": "packages/ui"
+  },
+  "bugs": {
+    "url": "https://github.com/h1s97x/toolkit/issues"
+  },
+  "homepage": "https://github.com/h1s97x/toolkit/tree/main/packages/ui"
+}
