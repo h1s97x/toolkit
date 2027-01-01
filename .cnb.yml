@@ -126,6 +126,7 @@ main:
           - cache:/root/.pnpm-store:rw
       env:
         NPM_SCOPE: "@h1s97x"
+        NPM_REGISTRY: "https://npm.cnb.cool/h1s97x/npm/-/packages/"
       stages:
         - name: install
           script: |
