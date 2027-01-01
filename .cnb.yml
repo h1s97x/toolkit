@@ -2,7 +2,7 @@
 # GitHub 目标仓库：本仓库 → https://github.com/h1s97x/toolkit
 GITHUB_TARGET_URL: "https://github.com/h1s97x/toolkit"
 # CNB npm 制品库地址（格式：https://npm.cnb.cool/<组织>/<制品库名>/-/packages/）
-NPM_REGISTRY: "https://npm.cnb.cool/h1s97x/toolkit/-/packages/"
+NPM_REGISTRY: "https://npm.cnb.cool/h1s97x/npm/-/packages/"
 
 # ── 公共配置（YAML 锚点）──────────────────────────
 .node-env: &node-env
@@ -112,7 +112,11 @@ main:
               --number $CNB_ISSUE_IID \
               --assignees h1s97x
 
-# ── Tag 发布：构建 + 发布制品库 + 同步 GitHub ───
+# ── Tag 发布：构建 + 单包发布到制品库 ───────────
+# 发布 tag 形如 @h1s97x/<pkg>@<version>（如 @h1s97x/data-sdk@0.1.0），一次只发布该包；
+# 非发布 tag（如治理基线 data-sdk-v1.0.0）只跑构建/测试并跳过发布（exit 0）。
+# 版本号必须与 packages/<dir>/package.json 一致；版本已存在则跳过（幂等，可安全重推 tag）。
+# GitHub 镜像的 tag 由 main push 的 sync-to-github（push_tags: true）同步。
   tag_push:
     - name: publish
       docker:
@@ -120,6 +124,8 @@ main:
         volumes:
           - node_modules
           - cache:/root/.pnpm-store:rw
+      env:
+        NPM_SCOPE: "@h1s97x"
       stages:
         - name: install
           script: |
@@ -129,23 +135,6 @@ main:
           script: pnpm build
         - name: test
           script: pnpm test
-        - name: pin-version
-          # 将各子包 version 对齐为 tag 名（如 @h1s97x/api-client@0.1.2 → 0.1.2），不提交代码
-          script: pnpm -r exec -- pnpm version $CNB_BRANCH --no-git-tag-version
         - name: publish
-          # 只发布版本号尚未存在于制品库的包；workspace:* 依赖会在打包时替换为真实版本
           script: |
-            pnpm -r publish --no-git-checks --registry="$NPM_REGISTRY"
-      endStages:
-        - name: sync-tag-to-github
-          image: tencentcom/git-sync
-          imports:
-            - https://cnb.cool/h1s97x/tools/secret/-/blob/main/env.yml
-          settings:
-            target_url: $GITHUB_TARGET_URL
-            auth_type: https
-            username: $GIT_USERNAME
-            password: $GIT_ACCESS_TOKEN
-            branch: $CNB_BRANCH
-            push_tags: true
-            force: true
+            set -e; tag="${CNB_TAG:-}"; if [ -z "$tag" ]; then tag="${CNB_BRANCH:-}"; fi; if [ -z "$tag" ]; then echo "ERROR: 无法识别 tag"; exit 1; fi; case "$tag" in @h1s97x/*@*) ;; *) echo "skip publish: $tag 不是 @h1s97x/<pkg>@<version> 发布 tag"; exit 0;; esac; pkg="${tag%@*}"; ver="${tag##*@}"; echo "release tag: $tag -> pkg=$pkg ver=$ver"; dir=""; for d in packages/*; do if [ -f "$d/package.json" ]; then name=$(node -e "try{process.stdout.write(require('./$d/package.json').name)}catch(e){}" 2>/dev/null || true); if [ "$name" = "$pkg" ]; then dir="$d"; fi; fi; done; if [ -z "$dir" ]; then echo "ERROR: 未找到包 $pkg"; exit 1; fi; pkgver=$(node -p "require('./$dir/package.json').version"); if [ "$pkgver" != "$ver" ]; then echo "ERROR: tag $tag 与 $dir/package.json version $pkgver 不一致"; exit 1; fi; echo "publish $pkg@$pkgver -> $NPM_REGISTRY"; printf '%s:registry=%s\n//npm.cnb.cool/h1s97x/npm/-/packages/:_authToken=%s\n' "$NPM_SCOPE" "$NPM_REGISTRY" "$CNB_TOKEN" > "$dir/.npmrc"; if npm view "$pkg@$ver" version --registry="$NPM_REGISTRY" >/dev/null 2>&1; then echo "already published: $pkg@$ver, skip"; rm -f "$dir/.npmrc"; exit 0; fi; cd "$dir"; pnpm publish --no-git-checks --access public --registry="$NPM_REGISTRY"; rm -f .npmrc; echo "published: $pkg@$ver"

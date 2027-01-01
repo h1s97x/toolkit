@@ -10,7 +10,7 @@
 | `main` push | `quality-gates` | `install`（pnpm frozen-lockfile）→ `lint` → `build` → `type-check` → `test-with-coverage` → `coverage-report`（lcov 行覆盖 ≥80%、diff ≥90%） |
 | `main` push 收尾 | `sync-to-github` | `tencentcom/git-sync` 把 `main` 强制同步到 GitHub（`push_tags: true`，含 tag） |
 | PR（`"**"`） | `pr-quality-gates` + `pr-auto-assign` | 同样质量门禁（增量覆盖率）+ 自动指派 `h1s97x` |
-| `tag_push` | `publish` | `install` → `build` → `test` → `pin-version`（`pnpm -r exec pnpm version $CNB_BRANCH --no-git-tag-version`）→ `publish`（`pnpm -r publish --registry="$NPM_REGISTRY"` 到 `https://npm.cnb.cool/h1s97x/toolkit/-/packages/`）→ `sync-tag-to-github` |
+| `tag_push` | `publish` | `install` → `build` → `test` → `publish`（按 `@h1s97x/<pkg>@<version>` tag 单包发布到 `https://npm.cnb.cool/h1s97x/npm/-/packages/`；版本须与包内 `package.json` 一致，已存在则跳过；非发布 tag 如 `data-sdk-v1.0.0` 只跳发布） |
 | `issue.open` | `issue-auto-assign` | 自动指派 `h1s97x` |
 
 - `NPM_REGISTRY` 与 GitHub 目标地址在 `.cnb.yml` 顶部配置；GitHub 同步凭据来自
@@ -57,16 +57,12 @@
 
 - 本次新增 `@h1s97x/data-sdk@0.1.0`，并对 `@h1s97x/errors`（minor → 0.3.0）、`@h1s97x/retry`（minor → 0.2.0）
   补了 changeset。`changeset version` 后的版本号变更由发布流程决定；未执行发布前制品库无新版本。
-- 现有 `tag_push` 按“包版本 tag”（如 `@h1s97x/data-sdk@0.1.0`）触发并会 `pnpm -r publish` 全部包；
-  发布需在 CNB 侧打对应 tag（或走 Changesets 发布流程），本次不自动打发布 tag。
+- `tag_push` 按“包版本 tag”（如 `@h1s97x/data-sdk@0.1.0`）触发，只发布该包（单包 `pnpm publish`），
+  非 `@h1s97x/<pkg>@<version>` 形式的 tag 会跳过发布（exit 0）；发布前校验 tag 版本与包内 `package.json`
+  版本一致，版本已存在则跳过（幂等）。
 - **基线 tag `data-sdk-v1.0.0`**：`tools/kit_sync.py` 默认 pin ref 为 `data-sdk-v<kit-files.json version>`。
-  该 tag 用于治理基线（不是 npm 发布 tag），需要：
-  1. 在 CNB 源仓创建 tag `data-sdk-v1.0.0`（由 `sync-to-github`/`push_tags` 同步到 GitHub；也可同时在 GitHub
-     镜像创建，保证 `sync --kit-ref data-sdk-v1.0.0` 与 `check --remote` 可读）；
-  2. ⚠️ 当前 `tag_push` 任务会用 `$CNB_BRANCH` 作为版本号执行 `pnpm -r exec pnpm version ...`，遇到非 semver
-     的 `data-sdk-v*` tag 会失败。建议 CNB 侧为 `tag_push` 增加非发布 tag 的跳过条件（例如仅匹配 `@h1s97x/*`），
-     或先只创建基线 tag 而不触发发布流水线；在未处理前，消费仓也可用
-     `python tools/kit_sync.py sync --kit-dir <toolkit 路径> --ref <commit sha>` 以 commit 钉版本。
+  该 tag 用于治理基线（不是 npm 发布 tag），在 CNB 源仓与 GitHub 镜像均指向包含基线文件的提交；
+  `tag_push` 遇到该 tag 只跑 `install/build/test` 并跳过发布。
 
 ## Python 子包发布（可选，本次不做）
 
